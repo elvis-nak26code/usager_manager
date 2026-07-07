@@ -5,22 +5,11 @@ import {
   View, Text, TextInput, TouchableOpacity,
   StyleSheet, SafeAreaView, KeyboardAvoidingView,
   Platform, ActivityIndicator, Alert, ScrollView,
-  StatusBar,
+  StatusBar, Image,
 } from 'react-native';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { COLORS, RADIUS, SHADOW } from '../theme';
 import { login, saveSession } from '../services/api';
-
-function IconLeaf() {
-  return (
-    <Svg width={28} height={28} viewBox="0 0 24 24" fill="none">
-      <Path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill={COLORS.accentLight} opacity={0.3}/>
-      <Path d="M17 8c-3 0-6 2-7 5 1-1 2.5-1.5 4-1 .5-1.5 1.5-2.5 3-4z" fill={COLORS.accentLight}/>
-      <Path d="M7 17c0-3 2-6 5-7-1 1-1.5 2.5-1 4-1.5.5-2.5 1.5-4 3z" fill={COLORS.accent}/>
-    </Svg>
-  );
-}
-// SafeAreaView
 
 function IconMail() {
   return (
@@ -90,7 +79,11 @@ export default function LoginScreen({ navigation }) {
 
           <View style={s.hero}>
             <View style={s.logoWrap}>
-              <IconLeaf />
+              <Image
+                source={require('../../assets/logo.jpeg')}
+                style={s.logoImg}
+                resizeMode="cover"
+              />
             </View>
             <Text style={s.brand}>SOFITEX</Text>
             <Text style={s.tagline}>Espace données personnelles</Text>
@@ -171,21 +164,27 @@ export default function LoginScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
- safe: {
-  flex: 1,
-  backgroundColor: COLORS.primary, // ou COLORS.background selon l'écran
-  paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
-},
+  safe: {
+    flex: 1,
+    backgroundColor: COLORS.primary,
+    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
+  },
   flex: { flex: 1 },
   scroll: { flexGrow: 1, paddingBottom: 40 },
 
   hero: { alignItems: 'center', paddingTop: 56, paddingBottom: 40 },
   logoWrap: {
-    width: 68, height: 68, borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center', justifyContent: 'center',
+    width: 100,
+    height: 60,
+    borderRadius: 30,
+    overflow: 'hidden',
     marginBottom: 16,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  logoImg: {
+    width: '100%',
+    height: '100%',
   },
   brand: { fontSize: 28, fontWeight: '800', color: COLORS.white, letterSpacing: 2 },
   tagline: { fontSize: 13, color: 'rgba(255,255,255,0.55)', marginTop: 5, letterSpacing: 0.3 },
