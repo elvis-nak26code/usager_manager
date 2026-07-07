@@ -8,9 +8,9 @@ import Svg, { Path, Circle, Line, Polyline, Rect } from 'react-native-svg';
 import { COLORS, RADIUS, SHADOW } from '../theme';
 
 const STATUT_CONFIG = {
-  EN_COURS:  { label: 'En attente',  bg: COLORS.statusEnAttente,  text: COLORS.statusEnAttenteText },
-  ACCEPTEE:  { label: 'Acceptée',    bg: COLORS.statusAcceptee,   text: COLORS.statusAccepteeText },
-  REJETEE:   { label: 'Rejetée',     bg: COLORS.statusRejetee,    text: COLORS.statusRejeteeText },
+  EN_COURS:  { label: 'En attente',  bg: COLORS.statusEnAttente,  text: COLORS.statusEnAttenteText,  accent: COLORS.pending },
+  ACCEPTEE:  { label: 'Acceptée',    bg: COLORS.statusAcceptee,   text: COLORS.statusAccepteeText,   accent: COLORS.success },
+  REJETEE:   { label: 'Rejetée',     bg: COLORS.statusRejetee,    text: COLORS.statusRejeteeText,    accent: COLORS.error },
 };
 const TYPE_CONFIG = {
   MODIFICATION: { label: 'Modification', color: COLORS.blue },
@@ -66,6 +66,14 @@ function IconCheck() {
     </Svg>
   );
 }
+function IconClipboard() {
+  return (
+    <Svg width={26} height={26} viewBox="0 0 24 24" fill="none">
+      <Rect x="8" y="2" width="8" height="4" rx="1" stroke={COLORS.textMuted} strokeWidth="2"/>
+      <Path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2" stroke={COLORS.textMuted} strokeWidth="2"/>
+    </Svg>
+  );
+}
 
 function TypeIcon({ type }) {
   const cfg = TYPE_CONFIG[type] || { color: COLORS.textMuted };
@@ -83,57 +91,60 @@ export default function MesDemandesScreen({ route, navigation }) {
 
     return (
       <View style={s.card}>
-        <View style={s.cardTop}>
-          <View style={s.typeRow}>
-            <View style={[s.typeIconWrap, { backgroundColor: type.color + '14' }]}>
-              <TypeIcon type={item.typeDemande} />
+        <View style={[s.cardAccent, { backgroundColor: statut.accent }]} />
+        <View style={s.cardBody}>
+          <View style={s.cardTop}>
+            <View style={s.typeRow}>
+              <View style={[s.typeIconWrap, { backgroundColor: type.color + '14' }]}>
+                <TypeIcon type={item.typeDemande} />
+              </View>
+              <Text style={[s.typeLabel, { color: type.color }]}>{type.label}</Text>
             </View>
-            <Text style={[s.typeLabel, { color: type.color }]}>{type.label}</Text>
+            <View style={[s.statutBadge, { backgroundColor: statut.bg }]}>
+              <Text style={[s.statutText, { color: statut.text }]}>{statut.label}</Text>
+            </View>
           </View>
-          <View style={[s.statutBadge, { backgroundColor: statut.bg }]}>
-            <Text style={[s.statutText, { color: statut.text }]}>{statut.label}</Text>
-          </View>
-        </View>
 
-        {item.donneeValeur && (
-          <View style={s.refBox}>
-            <Text style={s.refLabel}>Donnée concernée</Text>
-            <Text style={s.refVal}>{item.donneeValeur}</Text>
-          </View>
-        )}
-
-        {item.descriptionDemande && (
-          <Text style={s.description} numberOfLines={2}>{item.descriptionDemande}</Text>
-        )}
-
-        {item.nouvelleValeur && (
-          <View style={s.infoBox}>
-            <Text style={s.infoLabel}>Valeur demandée</Text>
-            <Text style={s.infoVal}>{item.nouvelleValeur}</Text>
-          </View>
-        )}
-
-        {item.statutDemande === 'REJETEE' && item.motifRejet && (
-          <View style={[s.infoBox, s.infoBoxRed]}>
-            <Text style={[s.infoLabel, { color: COLORS.error }]}>Motif du rejet</Text>
-            <Text style={s.infoVal}>{item.motifRejet}</Text>
-          </View>
-        )}
-
-        {item.reponse && (
-          <View style={[s.infoBox, s.infoBoxGreen]}>
-            <Text style={[s.infoLabel, { color: COLORS.success }]}>Réponse SOFITEX</Text>
-            <Text style={s.infoVal}>{item.reponse}</Text>
-          </View>
-        )}
-
-        <View style={s.cardFooter}>
-          {item.dateDemande && (
-            <View style={s.dateRow}><IconClock /><Text style={s.dateText}>{new Date(item.dateDemande).toLocaleDateString('fr-BF')}</Text></View>
+          {item.donneeValeur && (
+            <View style={s.refBox}>
+              <Text style={s.refLabel}>Donnée concernée</Text>
+              <Text style={s.refVal}>{item.donneeValeur}</Text>
+            </View>
           )}
-          {item.dateTraitement && (
-            <View style={s.dateRow}><IconCheck /><Text style={s.dateText}>Traité le {new Date(item.dateTraitement).toLocaleDateString('fr-BF')}</Text></View>
+
+          {item.descriptionDemande && (
+            <Text style={s.description} numberOfLines={2}>{item.descriptionDemande}</Text>
           )}
+
+          {item.nouvelleValeur && (
+            <View style={s.infoBox}>
+              <Text style={s.infoLabel}>Valeur demandée</Text>
+              <Text style={s.infoVal}>{item.nouvelleValeur}</Text>
+            </View>
+          )}
+
+          {item.statutDemande === 'REJETEE' && item.motifRejet && (
+            <View style={[s.infoBox, s.infoBoxRed]}>
+              <Text style={[s.infoLabel, { color: COLORS.error }]}>Motif du rejet</Text>
+              <Text style={s.infoVal}>{item.motifRejet}</Text>
+            </View>
+          )}
+
+          {item.reponse && (
+            <View style={[s.infoBox, s.infoBoxGreen]}>
+              <Text style={[s.infoLabel, { color: COLORS.success }]}>Réponse SOFITEX</Text>
+              <Text style={s.infoVal}>{item.reponse}</Text>
+            </View>
+          )}
+
+          <View style={s.cardFooter}>
+            {item.dateDemande && (
+              <View style={s.dateRow}><IconClock /><Text style={s.dateText}>{new Date(item.dateDemande).toLocaleDateString('fr-BF')}</Text></View>
+            )}
+            {item.dateTraitement && (
+              <View style={s.dateRow}><IconCheck /><Text style={s.dateText}>Traité le {new Date(item.dateTraitement).toLocaleDateString('fr-BF')}</Text></View>
+            )}
+          </View>
         </View>
       </View>
     );
@@ -141,17 +152,21 @@ export default function MesDemandesScreen({ route, navigation }) {
 
   return (
     <SafeAreaView style={s.safe}>
+      <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
       <View style={s.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}><IconArrowLeft /></TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <IconArrowLeft />
+        </TouchableOpacity>
         <View>
           <Text style={s.headerTitle}>Mes demandes</Text>
-          <Text style={s.headerSub}>{demandes.length} demande(s) au total</Text>
+          <Text style={s.headerSub}>{demandes.length} demande{demandes.length > 1 ? 's' : ''} au total</Text>
         </View>
       </View>
 
       <View style={s.legendRow}>
         {Object.entries(STATUT_CONFIG).map(([key, val]) => (
           <View key={key} style={[s.legendItem, { backgroundColor: val.bg }]}>
+            <View style={[s.legendDot, { backgroundColor: val.accent }]} />
             <Text style={[s.legendText, { color: val.text }]}>{val.label}</Text>
           </View>
         ))}
@@ -159,6 +174,7 @@ export default function MesDemandesScreen({ route, navigation }) {
 
       {demandes.length === 0 ? (
         <View style={s.empty}>
+          <View style={s.emptyIconWrap}><IconClipboard /></View>
           <Text style={s.emptyTitle}>Aucune demande</Text>
           <Text style={s.emptySub}>Vous n'avez encore soumis aucune demande.</Text>
         </View>
@@ -183,49 +199,68 @@ const s = StyleSheet.create({
   },
   header: {
     backgroundColor: COLORS.primary, flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 16, paddingTop: 14, paddingBottom: 14, gap: 14,
+    paddingHorizontal: 16, paddingTop: 16, paddingBottom: 20, gap: 14,
+    borderBottomLeftRadius: RADIUS.xl, borderBottomRightRadius: RADIUS.xl,
+    ...SHADOW.md,
   },
-  backBtn: { padding: 4 },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: COLORS.white },
-  headerSub: { fontSize: 12, color: 'rgba(255,255,255,0.55)', marginTop: 2 },
+  backBtn: {
+    width: 34, height: 34, borderRadius: 17,
+    backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center',
+  },
+  headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.white },
+  headerSub: { fontSize: 12, color: 'rgba(255,255,255,0.6)', marginTop: 3, fontWeight: '500' },
 
   legendRow: {
-    flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingVertical: 10,
-    backgroundColor: COLORS.surface, borderBottomWidth: 1, borderBottomColor: COLORS.borderLight,
-    flexWrap: 'wrap',
+    flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 14,
+    backgroundColor: COLORS.background, flexWrap: 'wrap',
   },
-  legendItem: { borderRadius: RADIUS.full, paddingHorizontal: 10, paddingVertical: 4 },
-  legendText: { fontSize: 11, fontWeight: '700' },
+  legendItem: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    borderRadius: RADIUS.full, paddingHorizontal: 11, paddingVertical: 6,
+  },
+  legendDot: { width: 6, height: 6, borderRadius: 3 },
+  legendText: { fontSize: 11.5, fontWeight: '800' },
 
-  list: { padding: 16, paddingBottom: 40 },
-  card: { backgroundColor: COLORS.surface, borderRadius: RADIUS.lg, padding: 16, marginBottom: 12, ...SHADOW.sm },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  typeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  typeIconWrap: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  typeLabel: { fontSize: 14, fontWeight: '700' },
-  statutBadge: { borderRadius: RADIUS.full, paddingHorizontal: 10, paddingVertical: 4 },
-  statutText: { fontSize: 11, fontWeight: '700' },
+  list: { padding: 16, paddingTop: 4, paddingBottom: 40 },
+  card: {
+    backgroundColor: COLORS.surface, borderRadius: RADIUS.lg, marginBottom: 12,
+    overflow: 'hidden', position: 'relative',
+    borderWidth: 0.5, borderColor: COLORS.borderLight, ...SHADOW.sm,
+  },
+  cardAccent: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4 },
+  cardBody: { padding: 16, paddingLeft: 20 },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
+  typeRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  typeIconWrap: { width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  typeLabel: { fontSize: 14, fontWeight: '800' },
+  statutBadge: { borderRadius: RADIUS.full, paddingHorizontal: 11, paddingVertical: 5 },
+  statutText: { fontSize: 11, fontWeight: '800' },
 
-  refBox: { backgroundColor: COLORS.background, borderRadius: RADIUS.md, padding: 10, marginBottom: 10 },
-  refLabel: { fontSize: 10, fontWeight: '700', color: COLORS.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 },
-  refVal: { fontSize: 13, fontWeight: '600', color: COLORS.textPrimary, marginTop: 2 },
+  refBox: { backgroundColor: COLORS.background, borderRadius: RADIUS.md, padding: 11, marginBottom: 11 },
+  refLabel: { fontSize: 10, fontWeight: '800', color: COLORS.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 },
+  refVal: { fontSize: 13.5, fontWeight: '700', color: COLORS.textPrimary, marginTop: 3 },
 
-  description: { fontSize: 13, color: COLORS.textSecondary, lineHeight: 19, marginBottom: 10 },
+  description: { fontSize: 13.5, color: COLORS.textSecondary, lineHeight: 19, marginBottom: 11, fontWeight: '500' },
 
   infoBox: {
     backgroundColor: COLORS.blue + '0E', borderRadius: RADIUS.md,
-    padding: 10, marginBottom: 10, borderLeftWidth: 3, borderLeftColor: COLORS.blue,
+    padding: 11, marginBottom: 11, borderLeftWidth: 3, borderLeftColor: COLORS.blue,
   },
   infoBoxRed: { backgroundColor: COLORS.error + '0E', borderLeftColor: COLORS.error },
   infoBoxGreen: { backgroundColor: COLORS.success + '0E', borderLeftColor: COLORS.success },
-  infoLabel: { fontSize: 10, fontWeight: '700', color: COLORS.blue, textTransform: 'uppercase', letterSpacing: 0.5 },
-  infoVal: { fontSize: 13, color: COLORS.textPrimary, marginTop: 2 },
+  infoLabel: { fontSize: 10, fontWeight: '800', color: COLORS.blue, textTransform: 'uppercase', letterSpacing: 0.5 },
+  infoVal: { fontSize: 13.5, color: COLORS.textPrimary, marginTop: 3, fontWeight: '500' },
 
-  cardFooter: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, marginTop: 6 },
+  cardFooter: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, marginTop: 4 },
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  dateText: { fontSize: 11, color: COLORS.textMuted },
+  dateText: { fontSize: 11, color: COLORS.textMuted, fontWeight: '500' },
 
   empty: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40 },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: COLORS.textPrimary, textAlign: 'center' },
-  emptySub: { fontSize: 14, color: COLORS.textMuted, textAlign: 'center', marginTop: 8, lineHeight: 20 },
+  emptyIconWrap: {
+    width: 68, height: 68, borderRadius: 22, backgroundColor: COLORS.surface,
+    alignItems: 'center', justifyContent: 'center', marginBottom: 16,
+    borderWidth: 0.5, borderColor: COLORS.borderLight, ...SHADOW.sm,
+  },
+  emptyTitle: { fontSize: 18, fontWeight: '800', color: COLORS.textPrimary, textAlign: 'center' },
+  emptySub: { fontSize: 14, color: COLORS.textMuted, textAlign: 'center', marginTop: 8, lineHeight: 20, fontWeight: '500' },
 });
