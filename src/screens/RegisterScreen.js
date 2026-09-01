@@ -3,22 +3,23 @@ import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
   StyleSheet, SafeAreaView, KeyboardAvoidingView,
-  Platform, ActivityIndicator, Alert, ScrollView,
+  Platform, ActivityIndicator,
 } from 'react-native';
-import Svg, { Path, Circle, Polyline, Line } from 'react-native-svg';
+import Svg, { Path, Circle } from 'react-native-svg';
 import { COLORS, RADIUS, SHADOW } from '../theme';
 import { inscription } from '../services/api';
+import { showAlert } from '../utils/alert';
 
 function IconArrowLeft() {
   return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
       <Path d="M19 12H5M12 19l-7-7 7-7" stroke={COLORS.white} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
     </Svg>
   );
 }
 function IconUser() {
   return (
-    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+    <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
       <Circle cx="12" cy="8" r="4" stroke={COLORS.accent} strokeWidth="2"/>
       <Path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke={COLORS.accent} strokeWidth="2" strokeLinecap="round"/>
     </Svg>
@@ -26,15 +27,8 @@ function IconUser() {
 }
 function IconShield() {
   return (
-    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+    <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
       <Path d="M12 2L4 6v6c0 5.5 3.5 10 8 12 4.5-2 8-6.5 8-12V6L12 2z" stroke={COLORS.blue} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-    </Svg>
-  );
-}
-function IconMessage() {
-  return (
-    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
-      <Path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke={COLORS.orange} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
     </Svg>
   );
 }
@@ -45,7 +39,7 @@ function Field({ label, ...props }) {
     <View style={s.fieldGroup}>
       <Text style={s.label}>{label}</Text>
       <TextInput
-        style={[s.input, focused && s.inputFocused, props.multiline && s.textarea]}
+        style={[s.input, focused && s.inputFocused]}
         placeholderTextColor={COLORS.textMuted}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
@@ -67,9 +61,8 @@ function Section({ icon, title }) {
 export default function RegisterScreen({ navigation }) {
   const [form, setForm] = useState({
     nom: '', prenom: '', email: '',
-    telephone: '', adresse: '',
+    telephone: '',
     motDePasse: '', confirmPwd: '',
-    motifDemande: '',
   });
   const [loading, setLoading] = useState(false);
   function set(key) { return (val) => setForm(f => ({ ...f, [key]: val })); }
@@ -77,25 +70,25 @@ export default function RegisterScreen({ navigation }) {
   async function handleSubmit() {
     const { nom, prenom, email, motDePasse, confirmPwd } = form;
     if (!nom || !prenom || !email || !motDePasse) {
-      Alert.alert('Champs requis', 'Nom, prénom, e-mail et mot de passe sont obligatoires.');
+      showAlert('Champs requis', 'Nom, prénom, e-mail et mot de passe sont obligatoires.');
       return;
     }
     if (motDePasse !== confirmPwd) {
-      Alert.alert('Erreur', 'Les mots de passe ne correspondent pas.');
+      showAlert('Erreur', 'Les mots de passe ne correspondent pas.');
       return;
     }
     try {
       setLoading(true);
       const { confirmPwd: _, ...payload } = form;
       await inscription(payload);
-      Alert.alert(
+      showAlert(
         'Inscription réussie',
         'Votre compte est en attente de validation par l\'administrateur SOFITEX.',
         [{ text: 'Retour connexion', onPress: () => navigation.replace('Login') }],
       );
     } catch (e) {
       const msg = e.message || 'Une erreur est survenue.';
-      Alert.alert('Inscription impossible', msg);
+      showAlert('Inscription impossible', msg);
     } finally {
       setLoading(false);
     }
@@ -104,7 +97,7 @@ export default function RegisterScreen({ navigation }) {
   return (
     <SafeAreaView style={s.safe}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={s.flex}>
-        <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <View style={s.content}>
 
           <View style={s.hero}>
             <TouchableOpacity style={s.backBtn} onPress={() => navigation.goBack()}>
@@ -117,10 +110,6 @@ export default function RegisterScreen({ navigation }) {
 
           <View style={s.card}>
             <Text style={s.cardTitle}>Inscription</Text>
-            <Text style={s.cardSub}>
-              Remplissez ce formulaire pour accéder à vos données personnelles.
-              Votre compte sera activé après validation.
-            </Text>
 
             <Section icon={<IconUser />} title="Informations personnelles" />
             <View style={s.row}>
@@ -129,29 +118,19 @@ export default function RegisterScreen({ navigation }) {
             </View>
             <Field label="E-mail *" placeholder="idrissa@email.com" value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" />
             <Field label="Téléphone" placeholder="+226 70 00 00 00" value={form.telephone} onChangeText={set('telephone')} keyboardType="phone-pad" />
-            <Field label="Adresse" placeholder="Secteur 15, Ouagadougou" value={form.adresse} onChangeText={set('adresse')} />
 
             <Section icon={<IconShield />} title="Sécurité" />
-            <Field label="Mot de passe *" placeholder="••••••••" value={form.motDePasse} onChangeText={set('motDePasse')} secureTextEntry autoCapitalize="none" />
-            <Field label="Confirmer le mot de passe *" placeholder="••••••••" value={form.confirmPwd} onChangeText={set('confirmPwd')} secureTextEntry autoCapitalize="none" />
-
-            <Section icon={<IconMessage />} title="Motif de la demande (optionnel)" />
-            <Field
-              label="Pourquoi souhaitez-vous accéder à vos données ?"
-              placeholder="Ex : Je souhaite vérifier les données collectées lors de mon contrat..."
-              value={form.motifDemande}
-              onChangeText={set('motifDemande')}
-              multiline
-              numberOfLines={3}
-            />
+            <View style={s.row}>
+              <View style={s.half}><Field label="Mot de passe *" placeholder="••••••••" value={form.motDePasse} onChangeText={set('motDePasse')} secureTextEntry autoCapitalize="none" /></View>
+              <View style={s.half}><Field label="Confirmer *" placeholder="••••••••" value={form.confirmPwd} onChangeText={set('confirmPwd')} secureTextEntry autoCapitalize="none" /></View>
+            </View>
 
             <View style={s.legalBox}>
-              <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" style={{ marginTop: 1 }}>
+              <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" style={{ marginTop: 1 }}>
                 <Path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke={COLORS.accent} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </Svg>
               <Text style={s.legalText}>
-                Vos données sont traitées conformément à la loi burkinabè n°001-2021/AN
-                portant protection des données à caractère personnel.
+                Conforme à la loi burkinabè n°001-2021/AN sur la protection des données personnelles.
               </Text>
             </View>
 
@@ -167,9 +146,7 @@ export default function RegisterScreen({ navigation }) {
               }
             </TouchableOpacity>
           </View>
-
-          <Text style={s.footer}>SOFITEX · Société Burkinabè des Fibres Textiles</Text>
-        </ScrollView>
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -178,49 +155,45 @@ export default function RegisterScreen({ navigation }) {
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.primary },
   flex: { flex: 1 },
-  scroll: { flexGrow: 1, paddingBottom: 48 },
+  content: { flex: 1, justifyContent: 'center', paddingVertical: 10 },
 
-  hero: { paddingHorizontal: 24, paddingTop: 44, paddingBottom: 32 },
-  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 28 },
-  backText: { color: 'rgba(255,255,255,0.75)', fontSize: 14, fontWeight: '600' },
-  brand: { fontSize: 24, fontWeight: '800', color: COLORS.white, letterSpacing: 2 },
-  tagline: { fontSize: 14, color: 'rgba(255,255,255,0.55)', marginTop: 4 },
+  hero: { paddingHorizontal: 22, paddingBottom: 14 },
+  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
+  backText: { color: 'rgba(255,255,255,0.75)', fontSize: 13, fontWeight: '600' },
+  brand: { fontSize: 20, fontWeight: '800', color: COLORS.white, letterSpacing: 2 },
+  tagline: { fontSize: 12.5, color: 'rgba(255,255,255,0.55)', marginTop: 3 },
 
-  card: { marginHorizontal: 16, backgroundColor: COLORS.surface, borderRadius: RADIUS.xl, padding: 24, ...SHADOW.md },
-  cardTitle: { fontSize: 20, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 5 },
-  cardSub: { fontSize: 13, color: COLORS.textMuted, marginBottom: 22, lineHeight: 19 },
+  card: { marginHorizontal: 16, backgroundColor: COLORS.surface, borderRadius: RADIUS.xl, padding: 20, ...SHADOW.md },
+  cardTitle: { fontSize: 18, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 12 },
 
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, marginBottom: 14 },
-  sectionIconWrap: { width: 28, height: 28, borderRadius: 8, backgroundColor: COLORS.background, alignItems: 'center', justifyContent: 'center' },
-  sectionTitle: { fontSize: 12, fontWeight: '700', color: COLORS.textSecondary, textTransform: 'uppercase', letterSpacing: 0.6 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4, marginBottom: 10 },
+  sectionIconWrap: { width: 24, height: 24, borderRadius: 7, backgroundColor: COLORS.background, alignItems: 'center', justifyContent: 'center' },
+  sectionTitle: { fontSize: 11, fontWeight: '700', color: COLORS.textSecondary, textTransform: 'uppercase', letterSpacing: 0.6 },
 
   row: { flexDirection: 'row', gap: 10 },
   half: { flex: 1 },
 
-  fieldGroup: { marginBottom: 14 },
-  label: { fontSize: 12, fontWeight: '700', color: COLORS.textSecondary, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.4 },
+  fieldGroup: { marginBottom: 10 },
+  label: { fontSize: 11, fontWeight: '700', color: COLORS.textSecondary, marginBottom: 5, textTransform: 'uppercase', letterSpacing: 0.4 },
   input: {
     borderWidth: 1.5, borderColor: COLORS.border, borderRadius: RADIUS.md,
-    paddingHorizontal: 13, paddingVertical: 12,
+    paddingHorizontal: 12, paddingVertical: 10,
     fontSize: 14, color: COLORS.textPrimary, backgroundColor: COLORS.background,
   },
   inputFocused: { borderColor: COLORS.accent, backgroundColor: COLORS.white },
-  textarea: { minHeight: 80, textAlignVertical: 'top', paddingTop: 12 },
 
   legalBox: {
-    flexDirection: 'row', gap: 10, alignItems: 'flex-start',
+    flexDirection: 'row', gap: 9, alignItems: 'flex-start',
     backgroundColor: COLORS.accentMuted, borderRadius: RADIUS.md,
-    padding: 14, marginVertical: 16,
+    padding: 11, marginVertical: 12,
     borderLeftWidth: 3, borderLeftColor: COLORS.accent,
   },
-  legalText: { flex: 1, fontSize: 12, color: COLORS.textSecondary, lineHeight: 18 },
+  legalText: { flex: 1, fontSize: 11, color: COLORS.textSecondary, lineHeight: 15 },
 
   btnPrimary: {
     backgroundColor: COLORS.accent, borderRadius: RADIUS.md,
-    paddingVertical: 15, alignItems: 'center', marginTop: 4,
+    paddingVertical: 14, alignItems: 'center', marginTop: 2,
   },
   btnDisabled: { opacity: 0.55 },
   btnPrimaryText: { color: COLORS.white, fontSize: 16, fontWeight: '700' },
-
-  footer: { textAlign: 'center', color: 'rgba(255,255,255,0.3)', fontSize: 11, marginTop: 24, paddingHorizontal: 24 },
 });

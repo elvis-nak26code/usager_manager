@@ -1,7 +1,7 @@
 // src/services/api.js
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const BASE_URL = 'http://192.168.11.101:8080/api';
+const BASE_URL = 'http://10.23.81.73:8080/api';
 
 // ---------- helpers ----------
 

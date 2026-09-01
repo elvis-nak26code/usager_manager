@@ -3,7 +3,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
   StyleSheet, SafeAreaView, ActivityIndicator,
-  Alert, Linking, RefreshControl, Modal, FlatList,
+  Linking, RefreshControl, Modal, FlatList,
   Platform, StatusBar,
 } from 'react-native';
 import Svg, { Path, Circle, Rect, Polyline, Line } from 'react-native-svg';
@@ -12,6 +12,7 @@ import {
   getMesDonnees, getMesDemandes, clearSession, getSession,
   getNotifsNonLues, getMesNotifications, marquerNotifLue, marquerToutesLues,
 } from '../services/api';
+import { showAlert } from '../utils/alert';
 
 const CIL_URL = 'https://www.cil.bf';
 const POLL_INTERVAL = 30000; // 30s
@@ -251,7 +252,7 @@ export default function HomeScreen({ navigation }) {
       setDemandes(Array.isArray(dem) ? dem : []);
       if (session.id) await loadNotifs(session.id);
     } catch (e) {
-      Alert.alert('Erreur', e.message);
+      showAlert('Erreur', e.message);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -269,7 +270,7 @@ export default function HomeScreen({ navigation }) {
   }, [loadData, loadNotifs]);
 
   async function handleLogout() {
-    Alert.alert('Déconnexion', 'Voulez-vous vous déconnecter ?', [
+    showAlert('Déconnexion', 'Voulez-vous vous déconnecter ?', [
       { text: 'Annuler', style: 'cancel' },
       { text: 'Déconnecter', style: 'destructive',
         onPress: async () => { await clearSession(); navigation.replace('Login'); } },
@@ -329,6 +330,14 @@ export default function HomeScreen({ navigation }) {
           <TouchableOpacity style={s.avatarBtn} onPress={handleLogout} activeOpacity={0.8}>
             <Text style={s.avatarText}>{initials}</Text>
           </TouchableOpacity>
+          <TouchableOpacity
+            style={s.iconCircleBtn}
+            onPress={handleLogout}
+            activeOpacity={0.8}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <IconLogout />
+          </TouchableOpacity>
         </View>
       </View>
 
@@ -351,7 +360,7 @@ export default function HomeScreen({ navigation }) {
 
         <TouchableOpacity
           style={s.plainteBanner}
-          onPress={() => Linking.openURL(CIL_URL).catch(() => Alert.alert('Erreur', "Impossible d'ouvrir la plateforme CIL."))}
+          onPress={() => Linking.openURL(CIL_URL).catch(() => showAlert('Erreur', "Impossible d'ouvrir la plateforme CIL."))}
           activeOpacity={0.9}
         >
           <View style={s.plainteLeft}>

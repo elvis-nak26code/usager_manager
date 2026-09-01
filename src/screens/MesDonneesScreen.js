@@ -3,12 +3,13 @@
 import React, { useState } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity, StyleSheet,
-  SafeAreaView, Modal, TextInput, Alert, ActivityIndicator,
+  SafeAreaView, Modal, TextInput, ActivityIndicator,
   StatusBar, Platform, KeyboardAvoidingView,
 } from 'react-native';
 import Svg, { Path, Circle, Line, Polyline, Rect } from 'react-native-svg';
 import { COLORS, RADIUS, SHADOW } from '../theme';
 import { soumettreDemandeModification, soumettreDemandeSupression } from '../services/api';
+import { showAlert } from '../utils/alert';
 
 function IconArrowLeft() {
   return (
@@ -83,10 +84,10 @@ export default function MesDonneesScreen({ route, navigation }) {
 
   async function soumettreDemande() {
     if (modalMode === 'MODIFICATION' && !nouvelleValeur.trim()) {
-      Alert.alert('Champ requis', 'Veuillez saisir la nouvelle valeur souhaitée.'); return;
+      showAlert('Champ requis', 'Veuillez saisir la nouvelle valeur souhaitée.'); return;
     }
     if (!description.trim()) {
-      Alert.alert('Champ requis', 'Veuillez expliquer le motif de votre demande.'); return;
+      showAlert('Champ requis', 'Veuillez expliquer le motif de votre demande.'); return;
     }
     try {
       setLoading(true);
@@ -98,9 +99,9 @@ export default function MesDonneesScreen({ route, navigation }) {
       if (modalMode === 'MODIFICATION') await soumettreDemandeModification(payload);
       else await soumettreDemandeSupression(payload);
       setModalVisible(false);
-      Alert.alert('Demande envoyée', `Votre demande de ${modalMode.toLowerCase()} a été soumise et sera traitée par SOFITEX.`);
+      showAlert('Demande envoyée', `Votre demande de ${modalMode.toLowerCase()} a été soumise et sera traitée par SOFITEX.`);
     } catch (e) {
-      Alert.alert('Erreur', e.message);
+      showAlert('Erreur', e.message);
     } finally {
       setLoading(false);
     }
